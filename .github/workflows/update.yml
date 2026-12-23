@@ -1,0 +1,46 @@
+name: update
+
+on:
+  schedule:
+    - cron: "17 21 * * *" # 毎日 6:17 JST
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency: update
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+
+      - name: Check for a new release
+        id: update
+        if: github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ./update.sh
+          git diff --quiet || echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Build and launch
+        if: github.event_name != 'schedule' || steps.update.outputs.changed == 'true'
+        run: |
+          # Ubuntu 24.04 は非特権 user namespace を制限していて bwrap が動かない
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          ./test.sh
+
+      - name: Push
+        if: steps.update.outputs.changed == 'true'
+        run: |
+          version=$(sed -nE 's/^ *version = "(.*)";/\1/p' flake.nix)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "kirocrew $version"
+          git push
