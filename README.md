@@ -1,24 +1,27 @@
 # kirocrew-flake
 
-[Kiro Crew](https://github.com/kirodotdev/kirocrew) の公式 AppImage を再パッケージした**非公式** flake（x86_64-linux のみ）。
+An **unofficial** Nix flake that repackages the official [Kiro Crew](https://github.com/kirodotdev/kirocrew) AppImage. Supports `x86_64-linux` only.
 
 ```sh
 nix run github:gekiowo/kirocrew-flake
 ```
 
-flake input として使う場合:
+To use it as a flake input:
 
 ```nix
 kirocrew = {
   url = "github:gekiowo/kirocrew-flake";
   inputs.nixpkgs.follows = "nixpkgs";
 };
-# パッケージ: kirocrew.packages.x86_64-linux.default
+# Package: kirocrew.packages.x86_64-linux.default
 ```
 
-## 更新
+## Updates
 
-GitHub Actions が毎日上流の安定版を確認し、新しい版があればビルドと起動テスト（`test.sh`）を通してから main に push する。
-サインイン後の動作はテストしていない。アプリ内の自己更新は無効。
+A GitHub Actions workflow checks for a new stable upstream release every day. When there is one, it updates the flake, builds it, runs a launch test (`test.sh`), and pushes to `main` only if everything passes.
 
-匿名の利用状況送信は上流のデフォルトで有効。止めるには `DO_NOT_TRACK=1` を設定する。
+The test does not cover anything that requires signing in. The app's built-in updater is disabled, so update through Nix instead.
+
+## Telemetry
+
+Upstream enables anonymous usage reporting by default. Set `DO_NOT_TRACK=1` to turn it off.
