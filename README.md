@@ -16,6 +16,16 @@ kirocrew = {
 # Package: kirocrew.packages.x86_64-linux.default
 ```
 
+## CLI
+
+The package also provides the bundled `kirocrew` CLI:
+
+```sh
+nix shell github:gekiowo/kirocrew-flake -c kirocrew --version
+```
+
+`kirocrew restart` stops a running gateway but cannot start it again, because each command runs in its own FHS sandbox and cannot see the other's processes. Run `kirocrew stop` first, then `kirocrew restart`.
+
 ## Updates
 
 A GitHub Actions workflow checks for a new stable upstream release every day. When there is one, it updates the flake, builds it, runs a launch test (`test.sh`), and pushes to `main` only if everything passes.

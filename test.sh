@@ -25,6 +25,9 @@ export DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent
 mkdir -m 700 "$XDG_RUNTIME_DIR"
 trap 'rm -rf "$HOME" 2>/dev/null || true' EXIT
 
+# 上流が CLI の置き場所を変えてもビルドは通るので、ここで動かして確かめる
+./result/bin/kirocrew --version
+
 log=$HOME/.config/kirocrew-desktop/logs/gateway-launch.log
 ./result/bin/kirocrew-desktop --ozone-platform=x11 > "$HOME/app.log" 2>&1 &
 

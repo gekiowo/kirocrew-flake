@@ -21,9 +21,7 @@
           echo '{"managedBy":"Nix"}' > $out/resources/EXTERNALLY-MANAGED
         '';
       };
-    in
-    {
-      packages.${system}.default = pkgs.appimageTools.wrapAppImage {
+      desktop = pkgs.appimageTools.wrapAppImage {
         inherit pname version;
         src = contents;
         # lsof と /bin/ps が無いとゲートウェイを自分のものと判定できず、サインインに失敗する
@@ -33,6 +31,7 @@
           substituteInPlace $out/share/applications/kirocrew-desktop.desktop \
             --replace-fail 'Exec=AppRun' 'Exec=kirocrew-desktop'
           cp -r ${contents}/usr/share/icons $out/share/
+          ln -s ${cli}/bin/kirocrew $out/bin/kirocrew
         '';
         meta = {
           description = "Persistent AI agent workspace for development work";
@@ -43,5 +42,14 @@
           sourceProvenance = [ pkgs.lib.sourceTypes.binaryNativeCode ];
         };
       };
+      # desktop と同じ FHS 環境のまま、起動するものだけ同梱の CLI に差し替える
+      cli = pkgs.buildFHSEnv (desktop.args // {
+        executableName = "kirocrew";
+        runScript = "${contents}/resources/backend-dist/kirocrew-backend/bin/kirocrew";
+        extraInstallCommands = "";
+      });
+    in
+    {
+      packages.${system}.default = desktop;
     };
 }
