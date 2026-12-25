@@ -9,12 +9,12 @@
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
       pname = "kirocrew-desktop";
-      version = "0.16.1";
+      version = "0.17.0";
       contents = pkgs.appimageTools.extract {
         inherit pname version;
         src = pkgs.fetchurl {
           url = "https://github.com/kirodotdev/kirocrew/releases/download/v${version}/KiroCrew-${version}-x86_64.AppImage";
-          sha256 = "be6bea5b31ade7547a6953a30745cfbc018aca865e8b5f16ed71f67a5e0f5be5";
+          sha256 = "9963ac028c635167f2967129a853a6429afbb10349963fd5ce8384e90cccfec0";
         };
         # store は書き換えられないので、上流が用意しているマーカーで自己更新を止める
         postExtract = ''
